@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Arrow shaft -->
+  <line x1="16" y1="64" x2="84" y2="64" stroke="white" stroke-width="14" stroke-linecap="round"/>
+  <!-- Arrowhead -->
+  <polyline points="62,36 96,64 62,92" fill="none" stroke="white" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
