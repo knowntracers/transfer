@@ -1,0 +1,118 @@
+    <!-- Browser preview controls: only shown outside FiveM (NUI defines GetParentResourceName). -->
+    <script>
+      (function () {
+        if (window.GetParentResourceName) return;
+        // Answer ox_lib's callbacks to the game (https://nui-frame-app/...) so closing menus/dialogs works in the browser.
+        var realFetch = window.fetch;
+        window.fetch = function (url, opts) {
+          if (String(url).indexOf('https://nui-frame-app/') === 0)
+            return Promise.resolve(new Response(String(url).slice(-9) === 'getConfig' ? '{}' : 'true', { headers: { 'Content-Type': 'application/json' } }));
+          return realFetch.apply(this, arguments);
+        };
+        var send = function (action, data) { window.postMessage({ action: action, data: data }, '*'); };
+        var val = function (id) { return document.getElementById(id).value; };
+        var on = function (id) { return document.getElementById(id).checked; };
+        var textUiShown = false;
+
+        var actions = {
+          notify: function () {
+            var type = val('pv-type');
+            var text = {
+              inform: ['Heads up', 'Your vehicle has been stored in the garage.'],
+              success: ['Purchase complete', 'You bought 2x Burger for $200.'],
+              error: ['Not enough money', 'You need $2,500 to buy this.'],
+              warning: ['Low fuel', 'Find a gas station soon.']
+            }[type];
+            send('notify', {
+              id: on('pv-stack') ? undefined : Date.now(),
+              title: on('pv-title') ? text[0] : undefined, description: text[1], type: type,
+              position: val('pv-pos'), duration: +val('pv-dur'), showDuration: on('pv-bar')
+            });
+          },
+          progress: function () { send('progress', { label: 'Eating burger...', duration: +val('pv-dur'), canCancel: true }); },
+          circle: function () { send('circleProgress', { label: 'Lockpicking', duration: +val('pv-dur'), position: 'middle' }); },
+          textUi: function () {
+            textUiShown = !textUiShown;
+            textUiShown ? send('textUi', { text: '[E] - Open Shop', icon: 'store', position: 'right-center' }) : send('textUiHide');
+          },
+          context: function () {
+            send('showContext', { id: 'pv', title: '24/7 Supermarket', canClose: true, options: [
+              { title: 'Browse items', description: 'Open the store', icon: 'basket-shopping', arrow: true },
+              { title: 'Sell items', description: 'Trade in what you found', icon: 'hand-holding-dollar' },
+              { title: 'Restock', description: 'Stock level', icon: 'boxes-stacked', progress: 65, colorScheme: 'inv' },
+              { title: 'Locked option', icon: 'lock', disabled: true }
+            ] });
+          },
+          menu: function () {
+            send('setMenu', { title: 'Vehicle Options', position: 'top-left', items: [
+              { label: 'Engine', icon: 'car', checked: true },
+              { label: 'Doors', icon: 'door-open', values: ['Front left', 'Front right', 'Trunk'] },
+              { label: 'Livery', icon: 'paint-roller', values: ['Stock', 'Racing', 'Police'], description: 'Change the livery' },
+              { label: 'Fuel', icon: 'gas-pump', progress: 40 }
+            ] });
+          },
+          alert: function () { send('sendAlert', { header: 'Confirm purchase', content: 'Buy **2x Burger** for **$200**?', centered: true, cancel: true }); },
+          input: function () {
+            send('openDialog', { heading: 'Transfer money', rows: [
+              { type: 'input', label: 'Player ID', icon: 'user', placeholder: '12' },
+              { type: 'number', label: 'Amount', icon: 'dollar-sign', default: 500 },
+              { type: 'select', label: 'Account', options: [{ value: 'bank', label: 'Bank' }, { value: 'cash', label: 'Cash' }], default: 'bank' },
+              { type: 'checkbox', label: 'Send receipt', checked: true },
+              { type: 'slider', label: 'Tip %', min: 0, max: 20, default: 5 }
+            ] });
+          },
+          skill: function () { send('startSkillCheck', { difficulty: 'medium', inputs: ['e'] }); },
+          radial: function () {
+            send('openRadialMenu', { items: [
+              { icon: 'car', label: 'Vehicle' }, { icon: 'shirt', label: 'Clothing' }, { icon: 'briefcase', label: 'Job' },
+              { icon: 'phone', label: 'Phone' }, { icon: 'house', label: 'Property' }, { icon: 'id-card', label: 'ID' }
+            ] });
+          },
+          close: function () {
+            ['progressCancel', 'hideContext', 'closeMenu', 'closeAlertDialog', 'closeInputDialog', 'skillCheckCancel', 'textUiHide'].forEach(function (a) { send(a); });
+            send('openRadialMenu', false);
+            textUiShown = false;
+          }
+        };
+
+        window.addEventListener('load', function () {
+          document.body.style.background = '#111 url("https://i.imgur.com/3pzRj9n.png") center/cover no-repeat';
+
+          var style = document.createElement('style');
+          style.textContent =
+            '.pv{position:fixed;right:70px;bottom:12px;z-index:99999;width:230px;display:flex;flex-direction:column;gap:6px;padding:10px;' +
+            'font:500 12px Inter,Roboto,sans-serif;color:#e8e6ef;background:rgba(20,18,28,.92);border:1px solid rgba(155,92,255,.4);border-radius:8px}' +
+            '.pv h4{margin:2px 0 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#c79bff}' +
+            '.pv .row{display:flex;gap:6px;align-items:center}.pv .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}' +
+            '.pv button{padding:6px 8px;font:600 12px Inter,Roboto,sans-serif;color:#fff;cursor:pointer;background:rgba(44,44,54,.85);' +
+            'border:1px solid rgba(255,255,255,.08);border-radius:5px}.pv button:hover{background:rgba(155,92,255,.25);border-color:#9b5cff}' +
+            '.pv button.primary{background:#9b5cff;border-color:#9b5cff}.pv select{flex:1;padding:4px;color:#fff;background:#2a2834;border:1px solid #444;border-radius:4px}' +
+            '.pv label{display:flex;gap:5px;align-items:center;cursor:pointer}.pv .hide{position:absolute;right:8px;top:6px;padding:0 6px}' +
+            '.pv.min>*:not(.hide):not(h4){display:none}';
+          document.head.appendChild(style);
+
+          var pv = document.createElement('div');
+          pv.className = 'pv';
+          pv.innerHTML =
+            '<button class="hide" data-a="min">–</button><h4>Notification</h4>' +
+            '<div class="row"><select id="pv-type"><option>inform</option><option>success</option><option>error</option><option>warning</option></select>' +
+            '<select id="pv-pos"><option>top-right</option><option>top</option><option>top-left</option><option>center-right</option><option>center-left</option><option>bottom-right</option><option>bottom</option><option>bottom-left</option></select></div>' +
+            '<div class="row"><select id="pv-dur"><option value="3000">3s</option><option value="5000" selected>5s</option><option value="8000">8s</option></select>' +
+            '<label><input type="checkbox" id="pv-bar" checked>Bar</label><label><input type="checkbox" id="pv-title" checked>Title</label><label><input type="checkbox" id="pv-stack" checked>Stack</label></div>' +
+            '<button class="primary" data-a="notify">Send notification</button><h4>Other UI</h4><div class="grid">' +
+            '<button data-a="progress">Progress bar</button><button data-a="circle">Progress circle</button>' +
+            '<button data-a="textUi">Text UI on/off</button><button data-a="context">Context menu</button>' +
+            '<button data-a="menu">List menu</button><button data-a="alert">Alert dialog</button>' +
+            '<button data-a="input">Input dialog</button><button data-a="skill">Skill check</button>' +
+            '<button data-a="radial">Radial menu</button><button data-a="close">Close all</button></div>';
+          // Listen on window in the capture phase: ox_lib's list menu swallows clicks on the document while it is open.
+          window.addEventListener('click', function (e) {
+            if (!pv.contains(e.target)) return;
+            var a = e.target.getAttribute && e.target.getAttribute('data-a');
+            if (a === 'min') { pv.classList.toggle('min'); return; }
+            if (a && actions[a]) actions[a]();
+          }, true);
+          document.body.appendChild(pv);
+        });
+      })();
+    </script>

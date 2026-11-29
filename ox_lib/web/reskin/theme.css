@@ -1,0 +1,88 @@
+/* ===== ox_lib: purple / clear reskin =====
+   One calm style everywhere: see-through dark glass, thin neutral borders, plain shadows,
+   and purple only where something is active or filling up. No glows. */
+:root{
+  --lib-accent:#9d3cff;
+  --lib-accent-light:#c79bff;
+  --lib-border:rgba(255,255,255,.1);
+  --lib-shadow:0 6px 20px rgba(0,0,0,.3);
+}
+#root,#root *{font-family:'Inter','Roboto',sans-serif!important}
+
+/* panels Mantine draws (dialogs, alerts, menus): blur what is behind the see-through background */
+.mantine-Modal-modal,.mantine-Paper-root{
+  backdrop-filter:blur(8px);border:1px solid var(--lib-border);
+  box-shadow:var(--lib-shadow)!important;
+}
+.mantine-Button-root{backdrop-filter:blur(6px)}
+.mantine-Modal-overlay{background:rgba(6,4,10,.35)!important}
+
+/* ===== notifications ===== */
+.lib-notify.lib-notify{
+  position:relative;overflow:hidden;width:320px;padding:12px 14px 15px 16px;
+  background:rgba(16,14,22,.45);backdrop-filter:blur(6px);
+  border:1px solid var(--lib-border);border-radius:6px;
+  box-shadow:var(--lib-shadow);
+  color:#fff;
+}
+.lib-notify .mantine-Text-root,.lib-notify p{color:#fff}
+.lib-notify .description,.lib-notify .description p{color:#bdbac7}
+
+/* icon: ox_lib's original round icon, purple on a soft purple disc */
+.lib-notify .mantine-ThemeIcon-root{background:rgba(157,60,255,.18)!important;border:none!important}
+.lib-notify .mantine-ThemeIcon-root svg{color:#b98aff!important}
+
+/* countdown: one purple line down the left edge and along the bottom that drains back to the top-left corner */
+.lib-notify-bar{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.lib-notify-track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:3}
+.lib-notify-run{
+  fill:none;stroke:var(--lib-accent);stroke-width:3;stroke-linecap:butt;
+  stroke-dasharray:100 100;stroke-dashoffset:0;
+  animation:lib-notify-countdown var(--dur,3000ms) linear forwards;
+}
+@keyframes lib-notify-countdown{to{stroke-dashoffset:100}}
+
+/* ===== progress bar: plain label + percentage over a flat bar ===== */
+.lib-prog{width:340px}
+.lib-prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:7px}
+.lib-prog-label{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.lib-prog-pct{font-size:13px;font-weight:500;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.lib-prog-track{height:6px;border-radius:3px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden}
+.lib-prog-fill{width:0;height:100%;background:var(--lib-accent);animation:lib-prog-fill linear forwards}
+@keyframes lib-prog-fill{from{width:0}to{width:100%}}
+
+/* ===== alert dialog ===== */
+.lib-alert .mantine-Modal-modal{
+  padding:0!important;border-radius:8px;overflow:hidden;
+  background:rgba(14,11,22,.62)!important;border:1px solid rgba(255,255,255,.1);
+}
+.lib-alert .mantine-Modal-header{margin:0;padding:16px 20px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.lib-alert .mantine-Modal-title,.lib-alert .mantine-Modal-title p{margin:0;font-size:16px;font-weight:600;color:#fff}
+.lib-alert .mantine-Modal-body{padding:16px 20px 18px}
+.lib-alert .mantine-Modal-body p{margin:0 0 6px;font-size:14px;line-height:1.5;color:#cfcbdc}
+.lib-alert .mantine-Modal-body strong{color:#fff;font-weight:600}
+.lib-alert .mantine-Group-root{margin-top:10px}
+
+.lib-btn.lib-btn{
+  height:34px;padding:0 14px;border-radius:5px;font-size:13px;font-weight:600;letter-spacing:.01em;text-transform:none;
+  transition:background-color .12s,border-color .12s;
+}
+.lib-btn .mantine-Button-label{text-transform:none!important}
+.lib-btn .mantine-Button-leftIcon{margin-right:8px}
+.lib-btn svg{width:12px;height:12px}
+.lib-btn-cancel.lib-btn-cancel{color:#e4e2ea;background:transparent;border:1px solid rgba(255,255,255,.18)}
+.lib-btn-cancel.lib-btn-cancel:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.3)}
+.lib-btn-confirm.lib-btn-confirm{color:#fff;background:var(--lib-accent);border:1px solid var(--lib-accent)}
+.lib-btn-confirm.lib-btn-confirm:hover{background:#8a2be8;border-color:#8a2be8}
+
+/* ===== dialog buttons (input dialog + alert): outlined secondary, solid purple for the last (confirm) ===== */
+.mantine-Modal-body .mantine-Group-root>.mantine-Button-root{
+  height:34px;padding:0 14px;border-radius:5px;font-size:13px;font-weight:600;
+  color:#e4e2ea;background:transparent;border:1px solid rgba(255,255,255,.18);
+  transition:background-color .12s,border-color .12s;
+}
+.mantine-Modal-body .mantine-Group-root>.mantine-Button-root:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.3)}
+.mantine-Modal-body .mantine-Group-root>.mantine-Button-root:last-child{color:#fff;background:var(--lib-accent);border-color:var(--lib-accent)}
+.mantine-Modal-body .mantine-Group-root>.mantine-Button-root:last-child:hover{background:#8a2be8;border-color:#8a2be8}
+.mantine-Modal-body .mantine-Button-label{text-transform:none!important}
+.mantine-Modal-title{font-weight:600}

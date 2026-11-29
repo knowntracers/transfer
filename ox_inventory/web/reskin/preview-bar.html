@@ -1,0 +1,72 @@
+    <!-- Browser preview controls: only shown outside FiveM (NUI defines GetParentResourceName). -->
+    <script>
+      (function () {
+        if (window.GetParentResourceName) return;
+        var item = function (name, label, stack) { return { name: name, label: label, stack: stack !== false, usable: true, close: true, count: 0 }; };
+        var items = {
+          money: item('money', 'Money'), black_money: item('black_money', 'Dirty Money'), water: item('water', 'Water'),
+          burger: item('burger', 'Burger'), phone: item('phone', 'Phone', false), bandage: item('bandage', 'Bandage'),
+          lockpick: item('lockpick', 'Lockpick')
+        };
+        var slots = function (n, filled) {
+          var out = [];
+          for (var i = 1; i <= n; i++) out.push(filled[i] ? Object.assign({ slot: i }, filled[i]) : { slot: i });
+          return out;
+        };
+        var left = {
+          id: 'preview', type: 'player', slots: 50, maxWeight: 44000, label: 'Player',
+          items: slots(50, {
+            1: { name: 'phone', count: 1, weight: 380 }, 2: { name: 'water', count: 10, weight: 5000 },
+            3: { name: 'burger', count: 3, weight: 450 }, 4: { name: 'bandage', count: 2, weight: 20 },
+            6: { name: 'money', count: 47925, weight: 0 }, 7: { name: 'black_money', count: 519035, weight: 0 },
+            8: { name: 'lockpick', count: 340, weight: 1700 }
+          })
+        };
+        var right = { id: 'ground', type: 'newdrop', slots: 50, maxWeight: 44000, items: slots(50, {}) };
+        var shopItem = function (slot, name, price) { return { slot: slot, name: name, price: price, weight: 5, count: undefined }; };
+        var shop = {
+          id: '247', type: 'shop', slots: 12, label: '24/7 Supermarket',
+          items: [
+            shopItem(1, 'water', 30), shopItem(2, 'burger', 100), shopItem(3, 'bandage', 250), shopItem(4, 'phone', 2500),
+            shopItem(5, 'lockpick', 400), { slot: 6, name: 'black_money', price: 5, currency: 'money', weight: 0 },
+            shopItem(7, 'water', 40), shopItem(8, 'burger', 50), shopItem(9, 'bandage', 50), shopItem(10, 'water', 50),
+            shopItem(11, 'burger', 50), shopItem(12, 'bandage', 50)
+          ]
+        };
+        var send = function (action, data) { window.postMessage({ action: action, data: data }, '*'); };
+
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            send('init', { locale: { ui_use: 'Use', ui_give: 'Give', ui_drop: 'Drop', ui_added: 'Added', ui_removed: 'Removed' }, items: items, leftInventory: left, imagepath: '../images' });
+          }, 300);
+
+          var style = document.createElement('style');
+          style.textContent =
+            '.preview-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:8px;padding:6px;' +
+            'background:rgba(20,18,28,.92);border:1px solid rgba(155,92,255,.4);border-radius:8px}' +
+            '.preview-bar button{padding:8px 16px;font:600 13px Inter,Roboto,sans-serif;color:#fff;cursor:pointer;' +
+            'background:rgba(44,44,54,.8);border:1px solid rgba(255,255,255,.08);border-radius:5px;transform:none!important}' +
+            '.preview-bar button:hover{background:rgba(155,92,255,.25);border-color:#9b5cff}' +
+            '.preview-bar button.primary{background:#9b5cff;border-color:#9b5cff}';
+          document.head.appendChild(style);
+
+          var bar = document.createElement('div');
+          bar.className = 'preview-bar';
+          [
+            ['Open Inventory', 'primary', function () { send('setupInventory', { leftInventory: left, rightInventory: right }); }],
+            ['Open Shop', '', function () { send('setupInventory', { leftInventory: left, rightInventory: shop }); }],
+            ['Item Added', '', function () { send('itemNotify', [{ name: 'burger', label: 'Burger', count: 3, weight: 450 }, 'ui_added', 2]); }],
+            ['Item Removed', '', function () { send('itemNotify', [{ name: 'water', label: 'Water', count: 8, weight: 4000 }, 'ui_removed', 1]); }],
+            ['Close', '', function () { send('closeInventory'); }],
+            ['Show Hotbar', '', function () { send('toggleHotbar'); }]
+          ].forEach(function (b) {
+            var btn = document.createElement('button');
+            btn.textContent = b[0];
+            btn.className = b[1];
+            btn.onclick = b[2];
+            bar.appendChild(btn);
+          });
+          document.body.appendChild(bar);
+        });
+      })();
+    </script>

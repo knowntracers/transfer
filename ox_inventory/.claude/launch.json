@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "inventory-ui",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:\\Users\\whey\\AppData\\Local\\Temp\\claude\\54fa243692ff97b9\\3c6b4968-7d37-49be-bdb1-93152d8f3df1\\scratchpad\\serve.js", "C:\\Users\\whey\\Downloads\\ox_inventory\\web"],
+      "port": 5178
+    },
+    {
+      "name": "ox_lib-ui",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:\\Users\\whey\\AppData\\Local\\Temp\\claude\\54fa243692ff97b9\\3c6b4968-7d37-49be-bdb1-93152d8f3df1\\scratchpad\\serve.js", "C:\\Users\\whey\\Downloads\\ox_lib\\web", "5179"],
+      "port": 5179
+    }
+  ]
+}
